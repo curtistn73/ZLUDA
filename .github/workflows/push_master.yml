@@ -65,6 +65,7 @@ jobs:
   build_windows:
     name: Build (Windows)
     runs-on: windows-2022
+    timeout-minutes: 120
     permissions:
       contents: write
     steps:
@@ -85,6 +86,9 @@ jobs:
         Expand-Archive -Path target/i686-pc-windows-msvc/${{ env.CARGO_PROFILE }}/zluda.zip -DestinationPath target/${{ env.CARGO_PROFILE }}/zluda/32
         Move-Item -Path target/${{ env.CARGO_PROFILE }}/zluda/32/zluda -Destination target/${{ env.CARGO_PROFILE }}/zluda/zluda/32
         Compress-Archive -Path target/${{ env.CARGO_PROFILE }}/zluda/zluda -DestinationPath target/${{ env.CARGO_PROFILE }}/zluda/upload.zip
+    - name: Show sccache statistics
+      if: always()
+      run: sccache --show-stats
     - name: Set revision hash
       run: echo "SHORT_SHA=$("${{ github.sha }}".SubString(0, 7))" >> $env:GITHUB_ENV
     - name: Upload
