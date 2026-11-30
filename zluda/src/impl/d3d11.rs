@@ -41,6 +41,7 @@ pub(crate) unsafe fn get_device(device: &mut CUdevice, adapter: &IDXGIAdapter) -
 
     log_d3d11(&format!("HIP device count: {}", device_count));
 
+
     for dev in 0..device_count {
         let mut props = std::mem::zeroed();
         hipGetDevicePropertiesR0600(&mut props, dev as i32)?;
@@ -58,8 +59,17 @@ pub(crate) unsafe fn get_device(device: &mut CUdevice, adapter: &IDXGIAdapter) -
         }
     }
 
-    log_d3d11("NO MATCHING HIP DEVICE");
+    // Diagnostic fallback: only one HIP device is available.
+    if device_count == 1 {
+        log_d3d11(
+            "LUID mismatch; using HIP device 0 as single-device diagnostic fallback"
+        );
+        *device = 0;
+        return Ok(());
+    }
 
+    log_d3d11("NO MATCHING HIP DEVICE");
     Err(CUerror::NOT_FOUND)
+
 }
 
