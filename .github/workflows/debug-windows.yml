@@ -1,0 +1,40 @@
+name: ZLUDA Diagnostic Windows Build
+
+on:
+  push:
+    branches:
+      - debug-luid-v7-preview-21
+  workflow_dispatch:
+
+jobs:
+  build_windows:
+    name: Build 64-bit Windows ZLUDA
+    runs-on: windows-2022
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          lfs: true
+          submodules: true
+
+      - name: Build ZLUDA
+        run: cargo xtask zip --profile release-lto
+
+      - name: Verify package
+        shell: pwsh
+        run: |
+          if (!(Test-Path "target/release-lto/zluda.zip")) {
+            throw "ZLUDA package was not created"
+          }
+          Get-Item "target/release-lto/zluda.zip"
+
+      - name: Upload diagnostic package
+        uses: actions/upload-artifact@v4
+        with:
+          name: zluda-windows-diagnostic
+          path: target/release-lto/zluda.zip
+          retention-days: 7
